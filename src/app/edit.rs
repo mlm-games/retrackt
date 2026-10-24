@@ -191,9 +191,10 @@ impl EditorGesture {
             return (dx != 0.0 || dy != 0.0).then_some(Gesture::Pan(dx, dy));
         }
         match press.button {
-            // A left drag does nothing: the left button places, and a press that
-            // moved is not a tap.
-            PointerButton::Primary => None,
+            // The left button orbits: a drag turns the view around the track,
+            // which is how PolyTrack's editor works. A press that moved is not a
+            // tap, so it never places a piece on its way up.
+            PointerButton::Primary => Some(Gesture::Orbit(dx, dy)),
             // The middle button, or the right one with Ctrl held, turns the view.
             // Both are bound because a trackpad has no middle button and a mouse
             // has no ctrl-and-right habit, and one gesture per machine is enough.
@@ -761,11 +762,14 @@ mod tests {
     }
 
     #[test]
-    fn the_left_button_drags_nothing_because_it_places() {
+    fn the_left_button_drags_turns_the_view_like_polytrack() {
         crate::report_failure_where_it_happens();
         let mut g = EditorGesture::default();
         g.press(&mouse_button(0, PointerButton::Primary));
-        assert_eq!(g.drag(&moved(0, PointerKind::Mouse, 60.0, 60.0)), None);
+        assert_eq!(
+            g.drag(&moved(0, PointerKind::Mouse, 60.0, 60.0)),
+            Some(Gesture::Orbit(60.0, 60.0)),
+        );
     }
 
     #[test]
