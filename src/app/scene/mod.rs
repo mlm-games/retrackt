@@ -18,14 +18,18 @@ const TILE: f32 = 8.0;
 /// reach past the far plane from wherever the track is, so the outermost frame
 /// is only ever seen softening into the fog rather than ending.
 const GROUND_RUN: f32 = 2200.0;
-/// Width of the fine frame beside the road, where the eye can still resolve
-/// detail, and how each graded frame's radius grows over the last.
+/// Width of the fine grid beside the road, and how far past it the checker
+/// takes to dissolve into the plain's flat green.
 const GROUND_FINE_RUN: f32 = 40.0;
-const GROUND_GROWTH: f32 = 2.0;
-/// Tiles across a graded frame's outer edge, which its pitch is derived from. A
-/// frame holds a fixed count whatever its radius, so a frame far out has the
-/// same tile count as one up close and simply larger tiles.
-const GROUND_EDGE: f32 = 11.0;
+const GROUND_FADE: f32 = 900.0;
+/// Tiles across the fine grid. A circuit long enough to want more than this
+/// gets a coarser pitch instead: the ground is copied into every frame, and
+/// past this many tiles that copy costs more than grass is worth.
+const GROUND_FINE_TILES: f32 = 64.0;
+/// Tiles across a graded frame's width. Each frame doubles the pitch of the one
+/// inside it, and four tiles across is enough for the eye to read land getting
+/// coarser with distance rather than a few enormous rectangles.
+const GROUND_BAND_TILES: f32 = 4.0;
 
 /// Preview tints. Amber means the piece will join the road it is dropped beside;
 /// blue means it will sit where the cursor is, unattached. Two flat colours that
@@ -279,93 +283,100 @@ fn ground_group(bounds: ([f32; 3], [f32; 3]), at: &Atmosphere) -> MeshGroup {
     let b = at.ground_b;
     let (lo, hi) = bounds;
     let centre = [(lo[0] + hi[0]) * 0.5, (lo[2] + hi[2]) * 0.5];
-    // The *narrower* of the two extents, so the first frame starts inside the
-    // track's own box and the corners either side of a long thin circuit are
-    // ground rather than a hole in it.
-    let inner = (hi[0] - lo[0]).min(hi[2] - lo[2]).max(1.0) * 0.5;
+    // Half the *longer* side. The fine grid has to reach the far end of a long
+    // circuit, not just the corners of a square drawn round its middle; the
+    // shorter side simply gets more fine ground than it needs.
+    let half = ((hi[0] - lo[0]).max(hi[2] - lo[2]) * 0.5).max(1.0);
+    let fine = half + GROUND_FINE_RUN;
+    let fine_pitch = (2.0 * fine / GROUND_FINE_TILES).max(TILE);
 
-    // Fine tile beside the road: the pitch that gives parallax when the camera
-    // is close in, which is the only place the eye can resolve it.
-    let fine = inner + GROUND_FINE_RUN;
-    emit_frame(&mut group, centre, inner, fine, TILE, a, b);
+    // Filled from the centre out rather than framed. This is the whole of what
+    // used to be a hole the size of the track's own square: the fine frame
+    // started at `inner` and nothing ever drew inside it, so the plain showed
+    // through as one flat sheet of green in the middle of the checkered ground.
+    emit_frame(&mut group, centre, 0.0, fine, fine_pitch, fine, a, b);
 
-    // Then frames whose tile count is fixed, so the pitch grows with distance
-    // instead. The same two greens at every distance, with only the size of a
-    // square of grass changing: a dappling that simply runs out is a line the
-    // eye finds instantly, and a pitch that grows is not.
+    // Beyond it the same two greens at a pitch that doubles every frame. A
+    // frame holds a fixed number of tiles whatever its radius, so a far one
+    // has larger tiles instead of more, and the checker keeps its proportion
+    // all the way out instead of collapsing into a few rectangles near the
+    // road.
     let mut radius = fine;
-    while radius < inner + GROUND_RUN {
-        let outer = radius * GROUND_GROWTH;
-        emit_frame(
-            &mut group,
-            centre,
-            radius,
-            outer,
-            (2.0 * outer / GROUND_EDGE).max(TILE),
-            a,
-            b,
-        );
+    let mut pitch = fine_pitch;
+    while radius < half + GROUND_RUN {
+        pitch *= 2.0;
+        let outer = radius + GROUND_BAND_TILES * pitch;
+        emit_frame(&mut group, centre, radius, outer, pitch, fine, a, b);
         radius = outer;
     }
     group
 }
 
-/// One square frame from `radius` to `outer`, tiled at `pitch`.
+/// One square frame from `radius` to `outer`, tiled at `pitch`. Tiles past
+/// `fade_from` mix toward `a`, the plain's own green, so the detailed ground
+/// ends in the colour the plain continues in rather than stopping at it.
 ///
-/// Four strips, with the corners belonging to the horizontal ones so nothing is
-/// drawn twice. The inner and outer bounds are worked out per axis: reading one
-/// axis's bound where the other's belongs leaves the hole a quadrant rather than
-/// a square, which is a hole the size of the track beside the track.
+/// Tiles are clipped to the frame instead of emitted whole: two frames sharing
+/// an edge would otherwise both draw the tiles straddling it, at the same
+/// height, and the pair would flicker against each other. A `radius` of zero
+/// fills the square instead of framing it.
 fn emit_frame(
     group: &mut MeshGroup,
     centre: [f32; 2],
     radius: f32,
     outer: f32,
     pitch: f32,
+    fade_from: f32,
     a: [f32; 3],
     b: [f32; 3],
 ) {
-    let tint = |i: i32, j: i32| if (i + j).rem_euclid(2) == 0 { a } else { b };
-    let (i_lo, i_hi) = (
-        ((centre[0] - outer) / pitch).floor() as i32,
-        ((centre[0] + outer) / pitch).ceil() as i32,
-    );
-    let (i_in, i_out) = (
-        ((centre[0] - radius) / pitch).ceil() as i32,
-        ((centre[0] + radius) / pitch).floor() as i32,
-    );
-    let (j_lo, j_hi) = (
-        ((centre[1] - outer) / pitch).floor() as i32,
-        ((centre[1] + outer) / pitch).ceil() as i32,
-    );
-    let (j_in, j_out) = (
-        ((centre[1] - radius) / pitch).ceil() as i32,
-        ((centre[1] + radius) / pitch).floor() as i32,
-    );
-    // Horizontal strips carry the corners.
-    for i in i_lo..i_hi {
-        for j in (j_lo..j_in).chain(j_out + 1..j_hi) {
-            push_tile(group, i, j, pitch, tint(i, j));
+    let (cx, cz) = (centre[0], centre[1]);
+    let mut strip = |x: (f32, f32), z: (f32, f32)| {
+        let i0 = (x.0 / pitch).floor() as i32;
+        let i1 = (x.1 / pitch).ceil() as i32;
+        let j0 = (z.0 / pitch).floor() as i32;
+        let j1 = (z.1 / pitch).ceil() as i32;
+        for i in i0..i1 {
+            for j in j0..j1 {
+                let x0 = (i as f32 * pitch).max(x.0);
+                let x1 = ((i + 1) as f32 * pitch).min(x.1);
+                let z0 = (j as f32 * pitch).max(z.0);
+                let z1 = ((j + 1) as f32 * pitch).min(z.1);
+                if x1 <= x0 || z1 <= z0 {
+                    continue;
+                }
+                // Chebyshev distance from the middle, which is the shape the
+                // frames are drawn on.
+                let r = ((x0 + x1) * 0.5 - cx)
+                    .abs()
+                    .max(((z0 + z1) * 0.5 - cz).abs());
+                let fade = 1.0 - ((r - fade_from) / GROUND_FADE).clamp(0.0, 1.0);
+                let tint = if (i + j).rem_euclid(2) == 0 { a } else { b };
+                let tint = [
+                    a[0] + (tint[0] - a[0]) * fade,
+                    a[1] + (tint[1] - a[1]) * fade,
+                    a[2] + (tint[2] - a[2]) * fade,
+                ];
+                group.push_quad_lit(
+                    [x0, GROUND_Y, z0],
+                    [x0, GROUND_Y, z1],
+                    [x1, GROUND_Y, z1],
+                    [x1, GROUND_Y, z0],
+                    tint,
+                    [0.0, 1.0, 0.0],
+                );
+            }
         }
+    };
+    if radius <= 0.0 {
+        strip((cx - outer, cx + outer), (cz - outer, cz + outer));
+    } else {
+        // The horizontal strips carry the corners, so nothing is drawn twice.
+        strip((cx - outer, cx + outer), (cz - outer, cz - radius));
+        strip((cx - outer, cx + outer), (cz + radius, cz + outer));
+        strip((cx - outer, cx - radius), (cz - radius, cz + radius));
+        strip((cx + radius, cx + outer), (cz - radius, cz + radius));
     }
-    for j in j_in..j_out + 1 {
-        for i in (i_lo..i_in).chain(i_out + 1..i_hi) {
-            push_tile(group, i, j, pitch, tint(i, j));
-        }
-    }
-}
-
-/// One tile of `pitch`, at tile-index coordinates.
-fn push_tile(group: &mut MeshGroup, i: i32, j: i32, pitch: f32, tint: [f32; 3]) {
-    let (x0, z0) = (i as f32 * pitch, j as f32 * pitch);
-    group.push_quad_lit(
-        [x0, GROUND_Y, z0],
-        [x0, GROUND_Y, z0 + pitch],
-        [x0 + pitch, GROUND_Y, z0 + pitch],
-        [x0 + pitch, GROUND_Y, z0],
-        tint,
-        [0.0, 1.0, 0.0],
-    );
 }
 
 /// Plain out to the horizon, tracking the view.
@@ -451,13 +462,14 @@ fn cloud_group(centre: Vec3, at: &Atmosphere) -> MeshGroup {
         let theta = (a % 4096) as f32 / 4096.0 * TAU;
         let r = REACH * (0.12 + ((a >> 12) & 0xff) as f32 / 255.0 * 0.88);
         let y = ALT + ((a >> 20) & 0x7f) as f32 / 127.0 * 140.0;
-        // Between the horizon and the zenith and a shade brighter than either,
-        // with a little spread between slabs. A cloud is lit from above, so the
-        // pale value is the whole of what makes a slab read as weather rather
-        // than as a hole in the dome.
-        let swell = ((a >> 8) & 0x7f) as f32 / 127.0 * 0.12 - 0.06;
-        let ink =
-            |k: usize| (at.zenith[k] * 0.60 + at.horizon[k] * 0.18 + 0.24 + swell).clamp(0.0, 1.0);
+        // Pale weather rather than a hole in the dome, and that is a value
+        // above 1: the tone curve is applied to vertex colour just as it is to
+        // a lit surface, so a cloud drawn at sky level comes out darker than
+        // the sky behind it. The horizon colour is what gives each environment
+        // its own weather, and the swell is per slab so a layer is not one
+        // flat sheet.
+        let swell = ((a >> 8) & 0x7f) as f32 / 127.0 * 0.30 - 0.15;
+        let ink = |k: usize| (at.horizon[k] * 2.6 + swell).clamp(0.0, 4.0);
         let tint = [ink(0), ink(1), ink(2)];
 
         let c = centre + Vec3::new(theta.cos() * r, y, theta.sin() * r);
@@ -475,6 +487,10 @@ fn cloud_group(centre: Vec3, at: &Atmosphere) -> MeshGroup {
             [0.0, -1.0, 0.0],
         );
     }
+    // Unlit: the sun is above the slab, so the downward normal leaves the
+    // underside on the ambient term alone and the cloud comes out darker than
+    // the sky it sits in, which reads as a hole rather than as weather.
+    group.normals.clear();
     group
 }
 
@@ -1049,15 +1065,15 @@ mod tests {
 mod cloud_tests {
     use super::*;
 
-    /// Every vertex of the layer, for the two invariants that make it visible.
-    fn vertices(centre: Vec3) -> Vec<(Vec3, bool)> {
+    /// Every vertex of the layer, for the invariants that make it visible.
+    fn vertices(centre: Vec3) -> Vec<Vec3> {
         let at = atmosphere(ENVIRONMENT_SUMMER, 0);
         let group = cloud_group(centre, &at);
         assert!(!group.positions.is_empty(), "the layer must have slabs");
-        assert_eq!(
-            group.positions.len(),
-            group.normals.len(),
-            "every vertex carries the normal it is lit by"
+        assert!(
+            group.normals.is_empty(),
+            "a lit cloud takes only the ambient term, because the sun is above \
+             its one face, and then it reads as a hole"
         );
         assert_eq!(
             group.positions.len() % 4,
@@ -1067,8 +1083,7 @@ mod cloud_tests {
         group
             .positions
             .iter()
-            .zip(group.normals.iter())
-            .map(|(p, n)| (Vec3::from_array(*p), n[1] < -0.9))
+            .map(|p| Vec3::from_array(*p))
             .collect()
     }
 
@@ -1080,14 +1095,34 @@ mod cloud_tests {
         // spread is radial and a track running to the edge of the world is the
         // case a centre-relative check misses.
         for centre in [Vec3::ZERO, Vec3::new(1400.0, 0.0, -900.0)] {
-            for (p, faces_down) in vertices(centre) {
+            for p in vertices(centre) {
                 let d = (p - centre).length();
                 assert!(d < FAR_PLANE, "a cloud vertex at {d} is past the far plane");
                 assert!(
                     d < SKY_RADIUS,
                     "a cloud vertex at {d} is outside the sky dome"
                 );
-                assert!(faces_down, "a cloud vertex is lit as if from above");
+            }
+        }
+    }
+
+    #[test]
+    fn a_cloud_is_paler_than_the_sky_it_hangs_in() {
+        crate::report_failure_where_it_happens();
+        // The tone curve reaches vertex colour whether a group is lit or not,
+        // so the cloud is authored above 1 rather than at a pale byte. Reinhard
+        // is the curve the scene renders with; a cloud that lands darker than
+        // the horizon there is a cloud that reads as a hole in the sky.
+        let at = atmosphere(ENVIRONMENT_SUMMER, 0);
+        let group = cloud_group(Vec3::ZERO, &at);
+        let curve = |c: f32| c / (1.0 + c);
+        for c in &group.colors {
+            for k in 0..3 {
+                assert!(
+                    curve(c[k]) > curve(at.horizon[k]),
+                    "cloud {c:?} is not above the sky at {:?}",
+                    at.horizon
+                );
             }
         }
     }
@@ -1113,5 +1148,60 @@ mod cloud_tests {
                  the other way is invisible from underneath"
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod ground_tests {
+    use super::*;
+
+    /// Whether any emitted tile covers `p`. Every tile is an axis-aligned
+    /// rectangle split along its diagonal, so the triangle's own box is the
+    /// tile's box.
+    fn covered(group: &MeshGroup, p: [f32; 2]) -> bool {
+        group.indices.chunks_exact(3).any(|t| {
+            let v: Vec<Vec3> = t
+                .iter()
+                .map(|i| Vec3::from_array(group.positions[*i as usize]))
+                .collect();
+            let lo = v[0].min(v[1]).min(v[2]);
+            let hi = v[0].max(v[1]).max(v[2]);
+            p[0] >= lo.x && p[0] <= hi.x && p[1] >= lo.z && p[1] <= hi.z
+        })
+    }
+
+    #[test]
+    fn the_ground_has_no_hole_under_the_track() {
+        crate::report_failure_where_it_happens();
+        let at = atmosphere(ENVIRONMENT_SUMMER, 0);
+        // Long and thin, which is the shape that used to leave the middle of
+        // the circuit on nothing but the plain: the fine frame started at half
+        // the *shorter* side, so a square that size was never drawn at all.
+        let bounds = ([-240.0, 0.0, -60.0], [240.0, 0.0, 60.0]);
+        let group = ground_group(bounds, &at);
+        for p in [
+            [0.0, 0.0],
+            [-239.0, -59.0],
+            [239.0, 59.0],
+            [-239.0, 59.0],
+            [0.0, 200.0],
+            [0.0, -200.0],
+        ] {
+            assert!(covered(&group, p), "{p:?} has no ground");
+        }
+    }
+
+    #[test]
+    fn the_ground_is_copied_into_every_frame_so_it_stays_bounded() {
+        crate::report_failure_where_it_happens();
+        // A track twice as wide must not cost four times the per-frame copy:
+        // the fine grid has a tile budget and its pitch coarsens past it.
+        let at = atmosphere(ENVIRONMENT_SUMMER, 0);
+        let group = ground_group(([-900.0, 0.0, -600.0], [900.0, 0.0, 600.0]), &at);
+        let tiles = group.indices.len() / 6;
+        assert!(
+            tiles <= 12_000,
+            "{tiles} tiles is too much to copy into every frame"
+        );
     }
 }

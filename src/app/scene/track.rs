@@ -234,7 +234,8 @@ fn piece_paint(id: PieceId, cell: f32, shape: &PieceShape, out: &mut RawMesh) {
         band(c, mid, 2, 10, light, dark, out);
         arch(c, cell, mid, Bar::Striped, out);
     } else if def.is_checkpoint {
-        band(c, mid, 1, 1, lin(ARCH_CYAN), lin(ARCH_CYAN), out);
+        // The gate alone. A checkpoint is a gate over the road, not a stripe
+        // painted across it: the cyan band read as a line lying in the floor.
         arch(c, cell, mid, Bar::Solid(lin(ARCH_CYAN)), out);
     } else if def.is_boost {
         boost_arrows(c, out);
