@@ -151,6 +151,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ee2b2e91eb5db869ce567ad25f44ac14e1e3d1017d9866214b4314c108909860"
 dependencies = [
  "cfg-if",
+ "getrandom 0.3.4",
  "getrandom 0.4.4",
  "once_cell",
  "serde",
@@ -2574,9 +2575,9 @@ checksum = "d4a5ff6bcca6c4867b1c4fd4ef63e4db7436ef363e0ad7531d1558856bae64f4"
 
 [[package]]
 name = "linesweeper"
-version = "0.4.0"
+version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9c19728333c060c6569a53c9a0e56c4be0df52cb4e6e07a8fbe16084cecce769"
+checksum = "a25df1b0c5432893f41bba817150e323703ee5f6d974f3a6808ac7fd7f046d18"
 dependencies = [
  "arrayvec",
  "kurbo",
@@ -4010,22 +4011,22 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
 name = "renamite-animation"
-version = "0.3.22"
+version = "0.3.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2fc992125c57221a802b36848d6507482e60e2012883ee368469e83bc15e48d9"
+checksum = "cadd373077612bde1ba9acd86a88d3ecea7e091c10cda72461f8a693051273a7"
 dependencies = [
- "glam 0.33.12",
+ "glam 0.34.3",
  "renamite-geometry",
  "serde",
 ]
 
 [[package]]
 name = "renamite-behavior-common"
-version = "0.3.22"
+version = "0.3.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e0f54014c8c3f1e975e073bff7ae6469907dafb3de352cf24dfd6832e871336d"
+checksum = "da897a8575580e7ab49ae3a857b72dc546fdf52222ced15eb982d87eb190d164"
 dependencies = [
- "glam 0.33.12",
+ "glam 0.34.3",
  "kurbo",
  "renamite-animation",
  "renamite-geometry",
@@ -4039,11 +4040,11 @@ dependencies = [
 
 [[package]]
 name = "renamite-geometry"
-version = "0.3.22"
+version = "0.3.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3864d0e0283db190f6be37a6a2de824236b5e9d37bde9b8ca34809b42bbc6aa9"
+checksum = "f3f424bcd1fbf303ea4a61977c51edd154f3e94c7e612633a7c87bf1c13c6e0f"
 dependencies = [
- "glam 0.33.12",
+ "glam 0.34.3",
  "kurbo",
  "linesweeper",
  "serde",
@@ -4052,11 +4053,11 @@ dependencies = [
 
 [[package]]
 name = "renamite-history"
-version = "0.3.22"
+version = "0.3.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d607f33ca645003661aa13c71f45dd304371ce267d269f52cbf9b16cad581bb9"
+checksum = "7434652b234adee832dfcdc1f675e1b5084bfb164176675e7b70ae5e8d609c66"
 dependencies = [
- "glam 0.33.12",
+ "glam 0.34.3",
  "renamite-animation",
  "renamite-geometry",
  "renamite-machine",
@@ -4069,11 +4070,11 @@ dependencies = [
 
 [[package]]
 name = "renamite-io-ren"
-version = "0.3.22"
+version = "0.3.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dcd2c9972d90658a770d2f87029f7eeb14e1b8a02af7dbe222da3ff1155e1f8e"
+checksum = "5c82dadad1445693bcdbb9e31c2349f17cf2fd9c0f37c980e8c1acba56a721e0"
 dependencies = [
- "glam 0.33.12",
+ "glam 0.34.3",
  "postcard",
  "renamite-animation",
  "renamite-geometry",
@@ -4087,11 +4088,11 @@ dependencies = [
 
 [[package]]
 name = "renamite-machine"
-version = "0.3.22"
+version = "0.3.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "80ed87352c74f34178d285f1acbbce153b184ece9114cacc585fa24d8b3d8a87"
+checksum = "98de42d0169fa8e16af936b9f6f272922f0902b0f68b537c9719594667bc5fd0"
 dependencies = [
- "glam 0.33.12",
+ "glam 0.34.3",
  "renamite-animation",
  "renamite-geometry",
  "renamite-model",
@@ -4102,11 +4103,11 @@ dependencies = [
 
 [[package]]
 name = "renamite-model"
-version = "0.3.22"
+version = "0.3.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3f7b7d66eed7ac3bf5b593268644fcb749a3f9474c4197ca52b51dc8c5c22aba"
+checksum = "a70d1570832ecd537e12a4e7f8c3480eb72253dc959a6e07b6ffee2fc1047236"
 dependencies = [
- "glam 0.33.12",
+ "glam 0.34.3",
  "kurbo",
  "renamite-animation",
  "renamite-geometry",
@@ -4119,11 +4120,11 @@ dependencies = [
 
 [[package]]
 name = "renamite-player"
-version = "0.3.22"
+version = "0.3.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "15c537b41e62a6d5b27b3b286de5ad8ac97d3a7f5e606ddba3847f5d81cb0119"
+checksum = "4c77982946ae09c6a561ea9428e172a07188f4d1a5c5c8e02e042b15d8708790"
 dependencies = [
- "glam 0.33.12",
+ "glam 0.34.3",
  "kurbo",
  "renamite-animation",
  "renamite-geometry",
@@ -4135,11 +4136,11 @@ dependencies = [
 
 [[package]]
 name = "renamite-player-ui"
-version = "0.3.22"
+version = "0.3.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6ed7441067eb805d381ea05005b8b3c8e30145a85b7febb3f8416df70dfc86a5"
+checksum = "897fba3d21705e1e199f7e820d3f15ec721f5908ec08edb5abfe19eaf68e74f7"
 dependencies = [
- "glam 0.33.12",
+ "glam 0.34.3",
  "renamite-behavior-common",
  "renamite-player",
  "renamite-render-bridge",
@@ -4150,11 +4151,11 @@ dependencies = [
 
 [[package]]
 name = "renamite-render-bridge"
-version = "0.3.22"
+version = "0.3.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8ed3b2e79993258e92fa9d47308bb9a7248e7b4d2431576d62296203f1b45419"
+checksum = "a2748ee4543c600c1cbbf93051c5deb2268b84ec2dcbb77c00ea7956659c1718"
 dependencies = [
- "glam 0.33.12",
+ "glam 0.34.3",
  "kurbo",
  "lyon_path",
  "lyon_tessellation",
@@ -4169,9 +4170,9 @@ dependencies = [
 
 [[package]]
 name = "renamite-text"
-version = "0.3.22"
+version = "0.3.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0b76046eb8f37408c89b70bc58c0ce0c2ec42cdaee8f9940495344dc7070eea0"
+checksum = "c6cb2f35cbc19836ffda0c70bebd160945b85d3249202be9d4a5b2fbca4e77f9"
 dependencies = [
  "kurbo",
  "repose-text",
@@ -5197,7 +5198,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.4",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix 1.1.6",
  "windows-sys 0.61.2",
