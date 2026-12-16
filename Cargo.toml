@@ -22,12 +22,12 @@ path = "src/main.rs"
 
 [dependencies]
 retrackt-format = { path = "crates/retrackt-format" }
-repame-sim = "0.3.50"
-repame-shell = "0.3.50"
-repame-input = "0.3.50"
-repame-view3d = "0.3.50"
-repame-audio = "0.3.50"
-repame-fx = "0.3.50"
+repame-sim = "0.3.52"
+repame-shell = "0.3.52"
+repame-input = "0.3.52"
+repame-view3d = "0.3.52"
+repame-audio = "0.3.52"
+repame-fx = "0.3.52"
 repose-core = "0.39"
 repose-ui = "0.39"
 repose-material = "0.39"
