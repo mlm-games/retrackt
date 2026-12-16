@@ -34,7 +34,7 @@ repose-material = "0.39"
 repose-text = "0.39"
 game-utils = "0.4"
 game-utils-vehicle = "0.4"
-glam = { version = "0.33", features = ["serde"] }
+glam = { version = "0.34", features = ["serde"] }
 serde = { version = "1", features = ["derive"] }
 ron = "0.12"
 web-time = "1"

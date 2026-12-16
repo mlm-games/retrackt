@@ -1823,6 +1823,9 @@ name = "glam"
 version = "0.34.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "627003914c6057c9c8f0832ee4f870b5a4f599d0cfa83f4072675114860cd0ff"
+dependencies = [
+ "serde_core",
+]
 
 [[package]]
 name = "glob"
@@ -4556,7 +4559,7 @@ version = "0.1.0"
 dependencies = [
  "game-utils",
  "game-utils-vehicle",
- "glam 0.33.12",
+ "glam 0.34.3",
  "repame-audio",
  "repame-fx",
  "repame-input",
@@ -4582,7 +4585,7 @@ dependencies = [
  "base64 0.23.1",
  "blake3",
  "flate2",
- "glam 0.33.12",
+ "glam 0.34.3",
  "ron",
  "serde",
  "thiserror 2.0.21",

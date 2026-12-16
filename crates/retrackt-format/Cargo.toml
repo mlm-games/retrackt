@@ -6,7 +6,7 @@ license = "GPL-3.0"
 description = "Track pieces, documents, analytic geometry, share codes and replays for retrackt"
 
 [dependencies]
-glam = { version = "0.33", features = ["serde"] }
+glam = { version = "0.34", features = ["serde"] }
 serde = { version = "1", features = ["derive"] }
 ron = "0.12"
 base64 = "0.23"
