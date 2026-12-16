@@ -18,12 +18,8 @@ fn top_left(children: Vec<View>) -> View {
     Column(
         Modifier::new()
             .absolute()
-            .offset(
-                Some(theme::dp(fit::chrome_inset())),
-                Some(theme::dp(fit::chrome_inset())),
-                None,
-                None,
-            )
+            .offset_left(theme::dp(fit::chrome_inset()))
+            .offset_top(theme::dp(fit::chrome_inset()))
             .gap(theme::dp(4.0))
             .padding(theme::dp(12.0))
             .background(theme::background().with_alpha_f32(0.55))
@@ -37,12 +33,8 @@ fn top_right(children: Vec<View>) -> View {
     Column(
         Modifier::new()
             .absolute()
-            .offset(
-                None,
-                Some(theme::dp(fit::chrome_inset())),
-                Some(theme::dp(fit::chrome_inset())),
-                None,
-            )
+            .offset_top(theme::dp(fit::chrome_inset()))
+            .offset_right(theme::dp(fit::chrome_inset()))
             .gap(theme::dp(4.0))
             .padding(theme::dp(12.0))
             .background(theme::background().with_alpha_f32(0.55))

@@ -65,22 +65,14 @@ pub fn race_ui(data: &AppData, actions: &ActionQueue, viewport: View) -> View {
         vec![
             Box(Modifier::new()
                 .absolute()
-                .offset(
-                    Some(theme::dp(fit::chrome_inset())),
-                    None,
-                    None,
-                    Some(theme::dp(fit::chrome_inset())),
-                )
+                .offset_left(theme::dp(fit::chrome_inset()))
+                .offset_bottom(theme::dp(fit::chrome_inset()))
                 .hit_passthrough())
             .child(hints),
             Box(Modifier::new()
                 .absolute()
-                .offset(
-                    None,
-                    None,
-                    Some(theme::dp(fit::chrome_inset())),
-                    Some(theme::dp(fit::chrome_inset())),
-                )
+                .offset_right(theme::dp(fit::chrome_inset()))
+                .offset_bottom(theme::dp(fit::chrome_inset()))
                 .hit_passthrough())
             .child(control_row),
         ]
@@ -88,12 +80,9 @@ pub fn race_ui(data: &AppData, actions: &ActionQueue, viewport: View) -> View {
         vec![
             Box(Modifier::new()
                 .absolute()
-                .offset(
-                    Some(theme::dp(fit::chrome_inset())),
-                    None,
-                    Some(theme::dp(fit::chrome_inset())),
-                    Some(theme::dp(fit::chrome_inset())),
-                )
+                .offset_left(theme::dp(fit::chrome_inset()))
+                .offset_right(theme::dp(fit::chrome_inset()))
+                .offset_bottom(theme::dp(fit::chrome_inset()))
                 .hit_passthrough())
             .child(
                 Column(Modifier::new().gap(theme::dp(10.0)))
@@ -174,9 +163,20 @@ fn stick_layers(stick: StickView) -> Vec<View> {
 fn disc(center: (f32, f32), radius_dp: f32, color: Color) -> View {
     let size = theme::dp(radius_dp * 2.0);
     let (left, top, right, bottom) = at(center, radius_dp);
-    Box(Modifier::new()
-        .absolute()
-        .offset(left, top, right, bottom)
+    let mut m = Modifier::new().absolute();
+    if let Some(v) = left {
+        m = m.offset_left(v);
+    }
+    if let Some(v) = top {
+        m = m.offset_top(v);
+    }
+    if let Some(v) = right {
+        m = m.offset_right(v);
+    }
+    if let Some(v) = bottom {
+        m = m.offset_bottom(v);
+    }
+    Box(m
         .width(size)
         .height(size)
         .background(color)
@@ -190,9 +190,20 @@ fn disc(center: (f32, f32), radius_dp: f32, color: Color) -> View {
 fn ring(center: (f32, f32), radius_dp: f32, color: Color) -> View {
     let size = theme::dp(radius_dp * 2.0);
     let (left, top, right, bottom) = at(center, radius_dp);
-    Box(Modifier::new()
-        .absolute()
-        .offset(left, top, right, bottom)
+    let mut m = Modifier::new().absolute();
+    if let Some(v) = left {
+        m = m.offset_left(v);
+    }
+    if let Some(v) = top {
+        m = m.offset_top(v);
+    }
+    if let Some(v) = right {
+        m = m.offset_right(v);
+    }
+    if let Some(v) = bottom {
+        m = m.offset_bottom(v);
+    }
+    Box(m
         .width(size)
         .height(size)
         .border(theme::dp(2.0), color, size / 2.0)

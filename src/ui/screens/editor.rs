@@ -290,7 +290,8 @@ fn editor_dock(data: &AppData, actions: &ActionQueue) -> View {
     let inset = crate::ui::fit::chrome_inset();
     Box(Modifier::new()
         .absolute()
-        .offset(Some(dims::dock_left()), None, None, Some(theme::dp(inset)))
+        .offset_left(dims::dock_left())
+        .offset_bottom(theme::dp(inset))
         .background(theme::surface().with_alpha_f32(0.92))
         .border(
             theme::dp(1.0),

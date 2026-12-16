@@ -124,12 +124,10 @@ pub fn garage_ui(data: &AppData, actions: &ActionQueue) -> View {
     // whole screen with the background colour and painted a schematic car on top
     // of it, which is what the comment describes and the opposite of what it did —
     // the garage was a black rectangle with two bands on it and no car in it.
-    ZStack(Modifier::new().fill_max_size()).child([Box(Modifier::new().absolute().offset(
-        Some(theme::dp(20.0)),
-        None,
-        None,
-        Some(theme::dp(20.0)),
-    ))
+    ZStack(Modifier::new().fill_max_size()).child([Box(Modifier::new()
+        .absolute()
+        .offset_left(theme::dp(20.0))
+        .offset_bottom(theme::dp(20.0)))
     .child(panel)])
 }
 

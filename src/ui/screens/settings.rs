@@ -102,7 +102,8 @@ pub fn settings_ui(data: &AppData, actions: &ActionQueue) -> View {
 
     Box(Modifier::new()
         .absolute()
-        .offset(Some(theme::dp(20.0)), None, None, Some(theme::dp(20.0)))
+        .offset_left(theme::dp(20.0))
+        .offset_bottom(theme::dp(20.0))
         .max_width(theme::dp(crate::ui::fit::panel_width(520.0))))
     .child(list_panel("Options", vec![body]))
 }
