@@ -90,6 +90,7 @@ pub fn ghosts_ui(data: &AppData, actions: &ActionQueue) -> View {
                 // edge with no way to reach it.
                 FlowRow(
                     Modifier::new()
+                        .fill_max_width()
                         .gap(theme::dp(12.0))
                         .align_items(AlignItems::CENTER),
                     FlowRowConfig::default(),
