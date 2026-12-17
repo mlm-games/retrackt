@@ -316,8 +316,8 @@ fn panel_body(
     };
 
     Box(Modifier::new()
-        .padding(PANEL_INSET_DP)
         .width(width)
+        .padding(PANEL_INSET_DP)
         .background(theme::surface())
         .border(
             theme::dp(1.0),

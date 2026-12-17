@@ -132,8 +132,8 @@ pub fn title_ui(data: &AppData, actions: &ActionQueue) -> View {
     // were being read against bright grass, and a card is what makes the column read
     // as one console rather than six controls floating over a track.
     let menu = Box(Modifier::new()
-        .padding(theme::dp(20.0))
         .width(theme::dp(card_dp))
+        .padding(theme::dp(20.0))
         .background(theme::surface().with_alpha_f32(0.72))
         .border(
             theme::dp(1.0),
