@@ -139,8 +139,6 @@ fn yaw_for_direction(dir: GridDir) -> u8 {
     }
 }
 
-/// A closed circuit: two long straights joined by right-hand curves, with a
-/// boost pad, checkpoints and a finish; exercises zone and yawed pieces.
 /// A random circuit drawn from `seed`: a Start, a wandering chain and a Finish.
 ///
 /// Seeded rather than sampled from a clock. The same seed always draws the same
@@ -151,7 +149,9 @@ fn yaw_for_direction(dir: GridDir) -> u8 {
 /// The walk is a chain rather than a fill: every piece is placed against the exit
 /// of the one before it, so the result is connected by construction and needs no
 /// repair pass. Turns alternate sides, because a circuit that keeps turning the
-/// same way is a spiral that ends up inside its own first corner.
+/// same way is a spiral that ends up inside its own first corner. Elevation is a
+/// bounded walk between ramps up and down, so a generated circuit climbs and
+/// descends like the reference without drifting into the sky.
 pub fn generated_track(seed: u64, name: &str) -> TrackDocument {
     let mut rng = seed | 1;
     let mut next = move || {
@@ -162,6 +162,7 @@ pub fn generated_track(seed: u64, name: &str) -> TrackDocument {
     };
 
     let mut b = ChainBuilder::new(name);
+    let mut climbing = true;
     b.step(PieceId::Start, PieceParams::default().length(2));
     let legs = 6 + next() % 8;
     for leg in 0..legs {
@@ -170,6 +171,28 @@ pub fn generated_track(seed: u64, name: &str) -> TrackDocument {
                 PieceId::Straight,
                 PieceParams::default().length(2 + (next() % 3) as u8),
             );
+        }
+        let height = b.cursor()[1];
+        if height >= 6 {
+            climbing = false;
+        } else if height <= 0 {
+            climbing = true;
+        }
+        let ramp = if leg == 0 {
+            Some(PieceId::RampUp)
+        } else if leg == legs - 1 && height > 0 {
+            Some(PieceId::RampDown)
+        } else if next() % 3 != 0 {
+            Some(if climbing {
+                PieceId::RampUp
+            } else {
+                PieceId::RampDown
+            })
+        } else {
+            None
+        };
+        if let Some(ramp) = ramp {
+            b.step(ramp, PieceParams::default().length(2));
         }
         if leg % 3 == 2 {
             b.step(PieceId::Checkpoint, PieceParams::default());
@@ -631,7 +654,8 @@ mod scurve_probe {
         }
     }
 
-    /// Every circuit the generator draws is a circuit, not a scatter of pieces.
+    /// Every circuit the generator draws is a connected, rolling-hill circuit,
+    /// not a scatter of pieces or a flat plane.
     ///
     /// The generator chains every piece against the exit of the one before it, so
     /// the only way to draw an unraceable track is to leave off an end. Checked
@@ -645,6 +669,15 @@ mod scurve_probe {
             assert!(
                 !crate::is_unraceable(&diagnostics),
                 "seed {seed} drew a track that cannot be raced: {diagnostics:?}"
+            );
+            let heights: Vec<i16> = doc.pieces.iter().map(|p| p.cell[1]).collect();
+            assert!(
+                heights.iter().copied().max().unwrap_or(0) > 0,
+                "seed {seed} drew a flat circuit"
+            );
+            assert!(
+                doc.pieces.iter().any(|p| p.id == PieceId::RampDown),
+                "seed {seed} climbed without ever descending"
             );
         }
     }
