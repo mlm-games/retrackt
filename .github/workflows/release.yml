@@ -11,7 +11,7 @@ jobs:
       working-directory: .
       app-slug: retrackt
       bin-name: retrackt-desktop
-      cargo-rapk-version: "0.26.4"
+      cargo-rapk-version: "0.26.5"
       include-web: true
       include-android: true
       include-universal: true

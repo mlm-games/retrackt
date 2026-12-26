@@ -19,6 +19,6 @@ jobs:
       extra-checks: |
         --target wasm32-unknown-unknown
       include-android: true
-      cargo-rapk-version: "0.26.4"
+      cargo-rapk-version: "0.26.5"
       upload-artifacts: true
       app-slug: retrackt-desktop
